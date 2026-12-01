@@ -21,10 +21,17 @@ sleep 1
 rm -f /tmp/.X1-lock /tmp/.X11-unix/X1 2>/dev/null || true
 
 # Install only if missing
-if ! command -v Xvfb >/dev/null 2>&1 || ! command -v x11vnc >/dev/null 2>&1 || ! command -v websockify >/dev/null 2>&1 || ! command -v startxfce4 >/dev/null 2>&1; then
-  echo "==> Installing dependencies..."
-  sudo apt-get update -y >/dev/null 2>&1
-  sudo apt-get install -y xvfb x11vnc fluxbox websockify novnc xfce4 xfce4-goodies >/dev/null 2>&1
+MISSING=0
+for bin in Xvfb x11vnc websockify startxfce4; do
+  command -v "$bin" >/dev/null 2>&1 || MISSING=1
+done
+if [ "$MISSING" = "1" ]; then
+  echo "==> Installing dependencies (this may take 2-3 min)..."
+  SUDO=""
+  command -v sudo >/dev/null 2>&1 && SUDO="sudo"
+  $SUDO apt-get update -y 2>&1 | tail -3
+  $SUDO apt-get install -y xvfb x11vnc fluxbox websockify novnc xfce4 xfce4-goodies 2>&1 | tail -10
+  echo "==> Install finished"
 fi
 
 echo "==> Starting GUI services..." | tee -a "$LOG_FILE"
