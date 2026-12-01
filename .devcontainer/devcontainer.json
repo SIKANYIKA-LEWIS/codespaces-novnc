@@ -12,8 +12,8 @@
       "protocol": "https"
     }
   },
-  "postCreateCommand": "chmod +x start-gui.sh && sudo apt-get update -y && sudo apt-get install -y xvfb x11vnc fluxbox websockify novnc xfce4 xfce4-goodies firefox-esr 2>/dev/null || true",
-  "postStartCommand": "nohup ./start-gui.sh > /tmp/gui-start.log 2>&1 &",
+  "postCreateCommand": "chmod +x /workspaces/*/start-gui.sh 2>/dev/null; sudo apt-get update -y && sudo apt-get install -y xvfb x11vnc fluxbox websockify novnc xfce4 xfce4-goodies firefox-esr 2>&1 | tail -5; echo 'BUILD DONE'",
+  "postStartCommand": "bash -c 'cd /workspaces/$(ls /workspaces | head -1) && nohup ./start-gui.sh > /tmp/gui-start.log 2>&1 & sleep 3; echo started'",
   "customizations": {
     "vscode": {
       "extensions": []
